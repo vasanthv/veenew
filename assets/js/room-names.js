@@ -1,4 +1,4 @@
-import { uniqueNamesGenerator, colors, animals } from "unique-names-generator";
+import { uniqueNamesGenerator, colors, animals } from "../vendor/unique-names-generator.js";
 
 /**
  * Checks whether a given string is a valid room name: up to 63 alphanumeric

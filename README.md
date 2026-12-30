@@ -18,19 +18,21 @@ It is a static site with no backend. [Trystero](https://github.com/dmotz/tryster
 
 ### Running it
 
+There is no build step. Serve the files with [http-server](https://www.npmjs.com/package/http-server):
+
 ```bash
-npm install
-npm run dev
+npm install -g http-server
+http-server -p 8000 -c-1 -P "http://localhost:8000/room.html?"
 ```
 
-Then open <http://localhost:8000>. See [docs/deployment.md](docs/deployment.md) for deploying to DigitalOcean App Platform.
+Then open <http://localhost:8000>. See [docs/deployment.md](docs/deployment.md) for how to deploy it.
 
 ---
 
 ### Contributions
 
-Please refer <a href="https://github.com/vasanthv/veenew/blob/main/markdowns/CONTRIBUTIONS.md">CONTRIBUTIONS.md</a> for more info.
+Please refer [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for more info.
 
 ### LICENSE
 
-<a href="https://github.com/vasanthv/veenew/blob/main/LICENSE">MIT License</a>
+[MIT License](LICENSE)

@@ -1,8 +1,6 @@
-import { createApp } from "vue";
-import "./style.css";
-import "./room.css";
-import { joinCall } from "./peer";
-import { isValidRoomName, randomRoomName } from "./room-names";
+import { createApp } from "../vendor/vue.js";
+import { joinCall } from "./peer.js";
+import { isValidRoomName, randomRoomName } from "./room-names.js";
 
 // The grid always has at least this many tiles, with empty seats holding their
 // place. Rooms of 5 or 6 (the cap) grow the grid instead.

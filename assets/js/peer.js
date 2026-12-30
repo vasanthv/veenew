@@ -1,4 +1,4 @@
-import { joinRoom } from "trystero";
+import { joinRoom } from "../vendor/trystero.js";
 
 // Namespaces our rooms on the public relays. Everyone in a call must share it, so
 // changing it splits people on the old and new versions of the app.
@@ -7,6 +7,10 @@ const APP_ID = "veenew.com";
 // A mesh has everyone connect to everyone else, so each extra peer costs every
 // other peer another upload and download stream. Rooms are capped to keep that workable.
 const MAX_USERS = 6;
+
+// How many public relays to announce ourselves on. Any one of them can be down or
+// slow, and two people only need one in common, so use more than Trystero's default of 5.
+const RELAY_COUNT = 12;
 
 const MAX_NAME_LENGTH = 50;
 
@@ -38,6 +42,7 @@ export const joinCall = (options) => {
 		{
 			appId: APP_ID,
 			maxUsers: MAX_USERS,
+			relayConfig: { redundancy: RELAY_COUNT },
 			// No accounts, so nothing about the user is worth keeping between visits.
 			identity: "none",
 		},
