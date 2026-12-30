@@ -112,31 +112,24 @@ footer a {
 	margin: 20px 0;
 }
 
-.rooms {
-	list-style: none;
-	margin: 0px;
-	padding: 0px;
-}
-.rooms li {
+summary {
+	display: flex;
 	align-items: center;
-	gap: 1rem;
-	padding: 0.5rem 0px;
+	justify-content: space-between;
+	cursor: pointer;
+	list-style: none;
 }
-.rooms li a {
-	text-decoration: none;
-	padding: 0.5rem;
-	border-radius: 1rem;
+summary::-webkit-details-marker {
+	display: none;
 }
-.rooms li a:hover,
-.rooms li a:active {
-	background-color: rgba(128, 128, 128, 0.2);
-}
-.rooms li a .name {
-	font-size: 1.25rem;
-}
-.rooms .arrow {
+summary::after {
+	content: "\203A";
 	padding: 0rem 1rem;
 	font-size: 2rem;
+	transition: transform 0.15s ease;
+}
+details[open] > summary::after {
+	transform: rotate(90deg);
 }
 
 #logo {
@@ -168,7 +161,7 @@ footer a {
 }
 #roombox input {
 	padding: 0.5rem 1rem;
-	padding-left: 5.2rem;
+	padding-left: 7.2rem;
 	border: 2px solid var(--text);
 	border-radius: 0.5rem;
 }
@@ -179,21 +172,4 @@ footer a {
 	border: 2px solid var(--text);
 	margin-left: 1rem;
 	border-radius: 0.5rem;
-}
-.public-cta {
-	text-decoration: none;
-	border: 2px solid var(--text);
-	border-radius: 0.5rem;
-	padding: 0.75rem 1rem;
-	box-sizing: border-box;
-	transition: background-color 0.15s ease;
-}
-.public-cta:hover,
-.public-cta:active {
-	background-color: rgba(128, 128, 128, 0.2);
-}
-.public-cta .arrow {
-	font-size: 1.5rem;
-	opacity: 0.6;
-	padding-left: 1rem;
 }

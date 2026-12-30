@@ -1,17 +1,30 @@
-/* globals Vue */
+import { createApp } from "vue";
+import "./style.css";
+import "./room.css";
+import { joinCall } from "./peer";
+import { isValidRoomName, randomRoomName } from "./room-names";
 
-"use strict";
-
-// Matches the signalling server's cap. The grid always shows this many tiles.
-const MAX_PARTICIPANTS = 4;
+// The grid always has at least this many tiles, with empty seats holding their
+// place. Rooms of 5 or 6 (the cap) grow the grid instead.
+const MIN_TILES = 4;
 
 // Longest chat message that can be sent, enforced on the input and on send.
 const MAX_CHAT_LENGTH = 320;
 
-// eslint-disable-next-line no-unused-vars
-const App = Vue.createApp({
+const roomId = window.location.pathname.replace(/^\/|\/$/g, "");
+
+// Old links to /random still get a fresh room.
+if (roomId === "random") window.location.replace(`/${randomRoomName()}`);
+
+document.title = `Veenew / ${isValidRoomName(roomId) ? roomId : "Invalid room"}`;
+
+// Kept out of Vue's data: these are not for rendering, and must not be wrapped in proxies.
+let call = null;
+let leaving = Promise.resolve();
+let mediaReady = Promise.resolve();
+
+createApp({
 	data() {
-		const roomId = window.location.pathname.substr(1);
 		const searchParams = new URLSearchParams(window.location.search);
 
 		const name = searchParams.get("name");
@@ -19,8 +32,7 @@ const App = Vue.createApp({
 
 		return {
 			roomId,
-			peerId: "",
-			userAgent: "",
+			isValidRoom: isValidRoomName(roomId),
 			audioDevices: [],
 			videoDevices: [],
 			audioEnabled: true,
@@ -33,7 +45,6 @@ const App = Vue.createApp({
 			screenShareStream: null,
 			isScreenSharing: false,
 			peers: {},
-			dataChannels: {},
 			chatEnabled,
 			chats: [],
 			chatMessage: "",
@@ -45,19 +56,26 @@ const App = Vue.createApp({
 	},
 	computed: {
 		peersArray() {
-			return Object.keys(this.peers).map((peer) => ({
-				stream: this.peers[peer].stream,
-				name: this.peers[peer].data.peerName,
-				isTalking: this.peers[peer].data.isTalking,
-			}));
+			return Object.entries(this.peers).map(([id, peer]) => ({ id, ...peer }));
 		},
 		screenShareSupported() {
 			return navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia;
 		},
+		gridSize() {
+			const tiles = Math.max(MIN_TILES, this.peersArray.length + 1); // +1 for self
+			const columns = tiles <= 4 ? 2 : 3;
+			return { columns, rows: Math.ceil(tiles / columns) };
+		},
+		gridStyle() {
+			return {
+				gridTemplateColumns: `repeat(${this.gridSize.columns}, 1fr)`,
+				gridTemplateRows: `repeat(${this.gridSize.rows}, 1fr)`,
+			};
+		},
 		emptySlots() {
 			const totalParticipants = this.peersArray.length + 1; // +1 for self
 
-			return Math.max(0, MAX_PARTICIPANTS - totalParticipants);
+			return Math.max(0, this.gridSize.columns * this.gridSize.rows - totalParticipants);
 		},
 	},
 	watch: {
@@ -109,121 +127,29 @@ const App = Vue.createApp({
 				}
 			}
 		},
-		replaceMediaTrack(newTrack, kind) {
-			const getSendersKind = kind;
-			Object.keys(this.peers).forEach((peerId) => {
-				const peerConnection = this.peers[peerId].rtc;
-				const senders = peerConnection.getSenders();
-				const sender = senders.find((s) => s.track && s.track.kind === getSendersKind);
-				if (sender) {
-					sender.replaceTrack(newTrack);
-				} else {
-					peerConnection.addTrack(newTrack, this.localMediaStream);
-					this.triggerRenegotiation(peerId);
-				}
-			});
-			if (this.localMediaStream) {
-				const getTracks = kind === "audio" ? "getAudioTracks" : "getVideoTracks";
-				const oldTrack = this.localMediaStream[getTracks]()[0];
-				if (oldTrack) this.localMediaStream.removeTrack(oldTrack);
-				this.localMediaStream.addTrack(newTrack);
-			}
-		},
 		removeMediaTrack(kind) {
 			// kind: "video" or "audio"
 			const blankTrack = this.getBlankTrack(kind);
 			if (!blankTrack) return;
 
-			// Replace track in all peer connections
-			Object.keys(this.peers).forEach((peerId) => {
-				const peerConnection = this.peers[peerId].rtc;
-				const senders = peerConnection.getSenders();
-				const sender = senders.find((s) => s.track && s.track.kind === kind);
-				if (sender) {
-					sender.replaceTrack(blankTrack);
-				}
-			});
-
-			// Replace in localMediaStream
-			if (this.localMediaStream) {
-				const getTracks = kind === "audio" ? "getAudioTracks" : "getVideoTracks";
-				const oldTrack = this.localMediaStream[getTracks]()[0];
-				if (oldTrack) this.localMediaStream.removeTrack(oldTrack);
-				this.localMediaStream.addTrack(blankTrack);
-			}
-		},
-		async triggerRenegotiation(peerId) {
-			try {
-				const peerConnection = this.peers[peerId].rtc;
-
-				const offer = await peerConnection.createOffer();
-				await peerConnection.setLocalDescription(offer);
-
-				// Send the offer through the signaling server
-				if (window.signalingSocket) {
-					window.signalingSocket.emit("relaySessionDescription", {
-						peer_id: peerId,
-						session_description: offer,
-					});
-				}
-			} catch (error) {
-				console.error(`Error during renegotiation for peer ${peerId}:`, error);
-			}
+			this.replaceOutgoingTrack(kind, blankTrack);
 		},
 		replaceVideoTrack(newVideoTrack) {
-			// Replace video track in all peer connections
-			Object.keys(this.peers).forEach((peerId) => {
-				const peerConnection = this.peers[peerId].rtc;
-				const senders = peerConnection.getSenders();
-
-				const videoSender = senders.find((sender) => sender.track && sender.track.kind === "video");
-
-				if (videoSender) {
-					// Replace existing video track
-					videoSender.replaceTrack(newVideoTrack);
-				} else {
-					// No existing video sender, add new video track
-					peerConnection.addTrack(newVideoTrack, this.localMediaStream);
-					// Trigger renegotiation for this peer
-					this.triggerRenegotiation(peerId);
-				}
-			});
-
-			// Update local video element
-			if (this.localMediaStream) {
-				const oldVideoTrack = this.localMediaStream.getVideoTracks()[0];
-				if (oldVideoTrack) {
-					this.localMediaStream.removeTrack(oldVideoTrack);
-				}
-				this.localMediaStream.addTrack(newVideoTrack);
-			}
+			this.replaceOutgoingTrack("video", newVideoTrack);
 		},
 		replaceAudioTrack(newAudioTrack) {
-			// Replace audio track in all peer connections
-			Object.keys(this.peers).forEach((peerId) => {
-				const peerConnection = this.peers[peerId].rtc;
-				const senders = peerConnection.getSenders();
-				const audioSender = senders.find((sender) => sender.track && sender.track.kind === "audio");
+			this.replaceOutgoingTrack("audio", newAudioTrack);
+		},
+		// Swaps the track we send to every peer.
+		replaceOutgoingTrack(kind, newTrack) {
+			const stream = this.localMediaStream;
+			if (!stream) return;
 
-				if (audioSender) {
-					// Replace existing audio track
-					audioSender.replaceTrack(newAudioTrack);
-				} else {
-					// No existing audio sender, add new audio track
-					peerConnection.addTrack(newAudioTrack, this.localMediaStream);
-					// Trigger renegotiation for this peer
-					this.triggerRenegotiation(peerId);
-				}
-			});
-
-			// Update local media stream
-			if (this.localMediaStream) {
-				const oldAudioTrack = this.localMediaStream.getAudioTracks()[0];
-				if (oldAudioTrack) {
-					this.localMediaStream.removeTrack(oldAudioTrack);
-				}
-				this.localMediaStream.addTrack(newAudioTrack);
-			}
+			// The local stream is also what the self tile shows, and what later joiners get.
+			const oldTrack = stream.getTracks().find((track) => track.kind === kind);
+			stream.removeTrack(oldTrack);
+			stream.addTrack(newTrack);
+			call?.replaceTrack(oldTrack, newTrack).catch((error) => console.error("Unable to replace track", error));
 		},
 		async startScreenShare() {
 			try {
@@ -314,12 +240,45 @@ const App = Vue.createApp({
 			this.isScreenSharing = false;
 		},
 
-		initiateCall() {
-			if (!this.roomId) return alert("Invalid room id");
+		async initiateCall() {
 			if (!this.name) return alert("Please enter your name");
 			this.callInitiated = true;
 			this.showExtraControls = false;
-			window.initiateCall();
+
+			// The preview may still be waiting on the camera, or the last call on hanging up.
+			await Promise.all([mediaReady, leaving]);
+			if (!this.callInitiated || call) return;
+
+			call = joinCall({
+				roomId: this.roomId,
+				name: this.name,
+				stream: this.localMediaStream,
+				maxChatLength: MAX_CHAT_LENGTH,
+				onPeerJoin: (peerId) => {
+					this.peers[peerId] = { name: "", stream: null, isTalking: false };
+				},
+				onPeerLeave: (peerId) => {
+					delete this.peers[peerId];
+				},
+				onStream: (peerId, stream, name) => {
+					if (this.peers[peerId]) Object.assign(this.peers[peerId], { stream, name });
+				},
+				onTalking: (peerId, isTalking) => {
+					if (this.peers[peerId]) this.peers[peerId].isTalking = isTalking;
+				},
+				onChat: (peerId, message) => {
+					if (!this.peers[peerId]) return;
+					this.showChat = true;
+					this.addChat(this.peers[peerId].name, message);
+				},
+				onRoomFull: (maxUsers) => this.handleRoomFull(maxUsers),
+				onConnectionError: (code) =>
+					this.setToast(
+						code === "relay-failed"
+							? "Unable to reach the network that connects people. Check your connection and rejoin."
+							: "Unable to connect to someone in this room. A firewall may be blocking direct calls."
+					),
+			});
 		},
 		setToast(message, type = "error") {
 			this.toast = { type, message, time: new Date().getTime() };
@@ -350,28 +309,13 @@ const App = Vue.createApp({
 			this.getPreCallMedia();
 		},
 		endCall() {
-			// Disconnect from signaling server
-			if (window.signalingSocket) {
-				window.signalingSocket.disconnect();
+			if (call) {
+				leaving = call.leave().catch((error) => console.error("Unable to leave cleanly", error));
+				call = null;
 			}
-
-			// Clean up all peer connections
-			Object.keys(this.peers).forEach((peerId) => {
-				if (this.peers[peerId].rtc) {
-					this.peers[peerId].rtc.close();
-				}
-			});
-
-			// Clean up data channels
-			Object.keys(this.dataChannels).forEach((peerId) => {
-				if (this.dataChannels[peerId]) {
-					this.dataChannels[peerId].close();
-				}
-			});
 
 			// Reset call state
 			this.peers = {};
-			this.dataChannels = {};
 			this.callInitiated = false;
 			this.chats = [];
 			this.showChat = false;
@@ -386,23 +330,12 @@ const App = Vue.createApp({
 			// message of their own once the preview has settled.
 			return this.getPreCallMedia();
 		},
-		async handleRoomFull(maxPeers) {
+		async handleRoomFull(maxUsers) {
 			await this.endCall();
-			this.setToast(`This room is full. Up to ${maxPeers} people can join a room.`);
-		},
-		stopEvent(e) {
-			e.preventDefault();
-			e.stopPropagation();
+			this.setToast(`This room is full. Up to ${maxUsers} people can join a room.`);
 		},
 		updateName() {
 			window.localStorage.name = this.name;
-		},
-		updateNameAndPublish() {
-			window.localStorage.name = this.name;
-			this.updateUserData("peerName", this.name);
-		},
-		updateUserData(key, value) {
-			this.sendDataMessage(key, value);
 		},
 		formatDate(dateString) {
 			const date = new Date(dateString);
@@ -433,47 +366,19 @@ const App = Vue.createApp({
 			e.stopPropagation();
 			e.preventDefault();
 
-			if (!this.chatMessage.length) return;
+			if (!this.chatMessage.trim()) return;
 
-			if (Object.keys(this.peers).length > 0) {
-				this.sendDataMessage("chat", this.chatMessage.slice(0, MAX_CHAT_LENGTH));
+			if (call && Object.keys(this.peers).length > 0) {
+				const message = this.chatMessage.slice(0, MAX_CHAT_LENGTH);
+				call.sendChat(message).catch((error) => console.error("Unable to send chat", error));
+				this.addChat(this.name, message);
 				this.chatMessage = "";
 			} else {
 				this.setToast("No peers in the room");
 			}
 		},
-		sendDataMessage(key, value) {
-			const date = new Date().toISOString();
-			const dataMessage = { type: key, name: this.name, peerId: this.peerId, message: value, date };
-
-			switch (key) {
-				case "chat":
-					this.chats.push(dataMessage);
-					break;
-				default:
-					break;
-			}
-
-			Object.keys(this.dataChannels).map((peer_id) => this.dataChannels[peer_id].send(JSON.stringify(dataMessage)));
-		},
-		setTalkingPeer(peerId, isTalking) {
-			if (this.peers[peerId] && this.peers[peerId].data.isTalking !== isTalking) {
-				this.peers[peerId].data.isTalking = isTalking;
-			}
-		},
-		handleIncomingDataChannelMessage(dataMessage) {
-			if (!this.peers[dataMessage.peerId]) return;
-			switch (dataMessage.type) {
-				case "peerName":
-					this.peers[dataMessage.peerId].data.peerName = dataMessage.message;
-					break;
-				case "chat":
-					this.showChat = true;
-					this.chats.push(dataMessage);
-					break;
-				default:
-					break;
-			}
+		addChat(name, message) {
+			this.chats.push({ name, message, date: new Date().toISOString() });
 		},
 		async enumerateDevices() {
 			// Request media permissions and enumerate devices
@@ -525,7 +430,11 @@ const App = Vue.createApp({
 			}
 			return null;
 		},
-		async getPreCallMedia() {
+		getPreCallMedia() {
+			mediaReady = this.loadPreCallMedia();
+			return mediaReady;
+		},
+		async loadPreCallMedia() {
 			try {
 				if (this.localMediaStream) {
 					this.localMediaStream.getTracks().forEach((track) => track.stop());
@@ -542,7 +451,15 @@ const App = Vue.createApp({
 							: true
 						: false,
 				};
-				this.localMediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+				const stream =
+					this.audioEnabled || this.videoEnabled
+						? await navigator.mediaDevices.getUserMedia(constraints)
+						: new MediaStream();
+				// Whatever is off is sent as a blank track, so it can be swapped in later.
+				this.localMediaStream = new MediaStream([
+					stream.getAudioTracks()[0] ?? this.getBlankTrack("audio"),
+					stream.getVideoTracks()[0] ?? this.getBlankTrack("video"),
+				]);
 				const videoElem = document.getElementById("preCallVideo");
 				if (videoElem) {
 					videoElem.srcObject = this.localMediaStream;
@@ -567,11 +484,18 @@ const App = Vue.createApp({
 		},
 	},
 	mounted() {
-		if (!this.callInitiated) {
-			this.getPreCallMedia();
-		}
+		if (this.isValidRoom && this.roomId !== "random") this.getPreCallMedia();
 	},
 }).mount("#app");
+
+// Hang up when the tab closes, so others don't see a frozen tile until the connection
+// times out. Trystero does this on beforeunload, which mobile Safari often skips.
+window.addEventListener("pagehide", () => call?.leave());
+
+// A page restored from the back/forward cache comes back after hanging up.
+window.addEventListener("pageshow", (e) => {
+	if (e.persisted) window.location.reload();
+});
 
 // Unregister any previously installed service worker (caching removed)
 if ("serviceWorker" in navigator) {

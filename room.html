@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-<%- include('head'); -%>
+<head>
+  <!-- include:head -->
+  <title>Veenew / Room</title>
+  <script type="module" src="/src/room.js"></script>
+</head>
 
 <body>
   <main id="app">
@@ -9,7 +13,16 @@
         {{toast.message}}
       </section>
 
-      <section id="pre-call" v-if="!callInitiated">
+      <div class="wrap" v-if="!isValidRoom">
+        <a href="/" class="small light">&larr; Back to home</a>
+        <h1>Invalid room</h1>
+        <p>
+          Room names can include letters, numbers, and the trusty hyphen (-). No emojis, no spaces, no punctuation
+          parties — and keep it under 64 characters, because even room names need boundaries.
+        </p>
+      </div>
+
+      <section id="pre-call" v-else-if="!callInitiated">
         <div class="preview">
           <video id="preCallVideo" autoplay muted playsinline></video>
           <div class="toggles">
@@ -44,21 +57,18 @@
           </select>
         </div>
 
-        <button class="join" v-on:click="initiateCall">Join /<%= title %></button>
+        <button class="join" v-on:click="initiateCall">Join /{{roomId}}</button>
 
-        <div class="terms">By proceeding you accept our <a href="/terms" target="_blank">terms</a></div>
-        <% if (isPublic) { %>
-        <div class="terms">This is a public room. By joining you confirm you are 18 or older.</div>
-        <% } %>
+        <div class="terms">By proceeding you accept our <a href="/terms/" target="_blank">terms</a></div>
       </section>
 
-      <section v-if="callInitiated">
-        <div id="videos">
+      <section v-else>
+        <div id="videos" v-bind:style="gridStyle">
           <div class="video self">
             <video v-bind:src-object.prop.camel="localMediaStream" autoplay muted playsinline></video>
             <div class="meta">{{name}} (You)</div>
           </div>
-          <div v-bind:class="'video' + (peer.isTalking ? ' talking' : '')" v-for="peer in peersArray" v-bind:key="peerKey">
+          <div v-bind:class="'video' + (peer.isTalking ? ' talking' : '')" v-for="peer in peersArray" v-bind:key="peer.id">
             <video v-bind:src-object.prop.camel="peer.stream" autoplay playsinline></video>
             <div class="meta">{{peer.name}}</div>
           </div>

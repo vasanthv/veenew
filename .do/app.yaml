@@ -1,0 +1,15 @@
+# DigitalOcean App Platform spec: a single static site, no backend.
+# https://docs.digitalocean.com/products/app-platform/reference/app-spec/
+name: veenew
+static_sites:
+  - name: web
+    github:
+      repo: vasanthv/veenew
+      branch: main
+      deploy_on_push: true
+    environment_slug: node-js
+    build_command: npm run build
+    output_dir: dist
+    index_document: index.html
+    # Room URLs (/my-room) match no file, so they all fall through to the room page.
+    catchall_document: room.html

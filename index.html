@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- include:head -->
+  <title>Veenew / A free video chat for the web.</title>
+  <script type="module" src="/src/home.js"></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- include:header -->
+    <h1>Veenew - a free video chat app for the web.</h1>
+    <section>
+      <p>
+        Veenew is a peer-to-peer video conferencing app you can use right in your browser - no sign-ups,
+        no downloads, 100% free.
+      </p>
+      <p>
+        Just share your room URL and connect instantly.
+      </p>
+    </section>
+
+    <section>
+      <form id="roombox" class="flex">
+        <span class="domain">veenew.com/</span>
+        <input type="text" placeholder="room-id" aria-label="Room id" autocapitalize="off" autocomplete="off" class="flex-1" />
+        <button>Join</button>
+      </form>
+      <div class="small light">No room id in mind? Leave it empty and click Join to get a random one.</div>
+      <br />
+    </section>
+
+    <section>
+      <details>
+        <summary><h2>Frequently Asked Questions</h2></summary>
+
+        <h3>What is a room?</h3>
+        <p>A room is a chat space you access by visiting a unique link like <em>veenew.com/room</em>. Just click the link and you join the video call right away.</p>
+
+        <h3>Who can join my room?</h3>
+        <p>Anyone who knows the room's name. Rooms are not listed anywhere, so only people you share the link with can find yours. However, if you use an easy-to-guess name, someone might stumble into it. Leave the room id empty when you click Join to get a name that is hard to guess.</p>
+
+        <h3>Is there a maximum number of people who can join a room?</h3>
+        <p>Yes. Up to 6 people can be in a room at the same time.</p>
+
+        <h3>How does the video call work?</h3>
+        <p>Everyone in the room connects directly to each other, so there is no media server in the middle of your call. Public relays are only used to introduce browsers to each other, and what they pass along is encrypted. Some strict networks, like those in offices, block direct connections, and calls may not connect from there.</p>
+      </details>
+
+      <div class="spacer"></div>
+    </section>
+
+    <hr />
+
+    <!-- include:footer -->
+  </div>
+</body>
+
+</html>

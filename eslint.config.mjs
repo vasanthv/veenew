@@ -18,14 +18,13 @@ export default [
 		languageOptions: {
 			globals: {
 				...globals.browser,
-				...globals.commonjs,
 				...globals.node,
 				Atomics: "readonly",
 				SharedArrayBuffer: "readonly",
 			},
 
-			ecmaVersion: 2020,
-			sourceType: "commonjs",
+			ecmaVersion: 2022,
+			sourceType: "module",
 		},
 
 		rules: {},
