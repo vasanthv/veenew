@@ -274,7 +274,7 @@ createApp({
 					this.setToast(
 						code === "relay-failed"
 							? "Unable to reach the network that connects people. Check your connection and rejoin."
-							: "Unable to connect to someone in this room. A firewall may be blocking direct calls."
+							: "Unable to connect to someone in this room. A firewall may be blocking the call."
 					),
 			});
 		},

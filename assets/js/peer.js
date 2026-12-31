@@ -1,8 +1,9 @@
 import { joinRoom } from "../vendor/trystero.js";
 
-// Namespaces our rooms on the public relays. Everyone in a call must share it, so
-// changing it splits people on the old and new versions of the app.
-const APP_ID = "veenew.com";
+// Namespaces our rooms on the public relays. Everyone in a call must share it, so it
+// follows the address the app runs on: a room on localhost, a preview site or someone
+// else's copy is never the same room as one on the live site.
+const APP_ID = `veenew-${window.location.hostname}`;
 
 // A mesh has everyone connect to everyone else, so each extra peer costs every
 // other peer another upload and download stream. Rooms are capped to keep that workable.
@@ -12,6 +13,27 @@ const MAX_USERS = 6;
 // slow, and two people only need one in common, so use more than Trystero's default of 5.
 const RELAY_COUNT = 12;
 
+// STUN servers tell a browser its own public address, so others can reach it. These are
+// added to Trystero's defaults (Google and Cloudflare). Each one slows connecting a
+// little, so add another only if it brings a new provider.
+const STUN_SERVERS = [
+	{ urls: "stun:stun.relay.metered.ca:80" },
+	{ urls: "stun:global.stun.twilio.com:3478" },
+	{ urls: "stun:stun.nextcloud.com:443" },
+	{ urls: "stun:stun.sipgate.net:3478" },
+];
+
+// When two people can't connect directly, their encrypted call is relayed through these
+// TURN servers instead. The credentials are visible to anyone, as they must be in a frontend app:
+// if someone else uses up the quota, rotate them in the Metered dashboard.
+const TURN_CREDENTIALS = { username: "3ba485bee1f0b3b6cb46958b", credential: "OCJtcDPtoOQhNvur" };
+const TURN_SERVERS = [
+	{ urls: "turn:global.relay.metered.ca:80", ...TURN_CREDENTIALS },
+	{ urls: "turn:global.relay.metered.ca:80?transport=tcp", ...TURN_CREDENTIALS },
+	{ urls: "turn:global.relay.metered.ca:443", ...TURN_CREDENTIALS },
+	{ urls: "turns:global.relay.metered.ca:443?transport=tcp", ...TURN_CREDENTIALS },
+];
+
 const MAX_NAME_LENGTH = 50;
 
 const VOLUME_THRESHOLD = 24;
@@ -19,7 +41,8 @@ const AUDIO_WINDOW_SIZE = 256;
 
 /**
  * Joins a call. Trystero introduces the peers to each other over public Nostr
- * relays; after that audio, video and chat all go directly between browsers.
+ * relays; after that audio, video and chat all go directly between browsers,
+ * or through a TURN server when a network blocks that.
  *
  * @param {object} options
  * @param {string} options.roomId
@@ -43,6 +66,8 @@ export const joinCall = (options) => {
 			appId: APP_ID,
 			maxUsers: MAX_USERS,
 			relayConfig: { redundancy: RELAY_COUNT },
+			// Despite the name, this takes STUN servers too, and keeps Trystero's defaults.
+			turnConfig: [...STUN_SERVERS, ...TURN_SERVERS],
 			// No accounts, so nothing about the user is worth keeping between visits.
 			identity: "none",
 		},

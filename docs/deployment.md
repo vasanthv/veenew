@@ -32,12 +32,16 @@ matches no file, so it is served the room page.
 ## How peers connect
 
 - **Signalling:** [Trystero](https://github.com/dmotz/trystero) over public Nostr
-  relays. `APP_ID` in `assets/js/peer.js` keeps rooms apart from other apps on the
-  same relays; change it if you host your own copy.
-- **STUN:** Trystero's defaults (Google and Cloudflare).
-- **TURN:** none. Two people behind strict firewalls or NATs may not be able to
-  connect. To fix that, pass a hosted TURN provider as `turnConfig` to
-  `joinRoom` in `assets/js/peer.js`.
+  relays. `APP_ID` in `assets/js/peer.js` is `veenew-` plus the hostname, which
+  keeps rooms apart from other apps and other copies of this one. People can only
+  meet if they use the same address, so redirect `www` to the main domain (or the
+  other way round).
+- **STUN:** Trystero's defaults (Google and Cloudflare), plus `STUN_SERVERS` in
+  `assets/js/peer.js`.
+- **TURN:** [Metered](https://www.metered.ca), used only when two people can't
+  connect directly. `TURN_SERVERS` in `assets/js/peer.js` has the servers and
+  credentials. Anyone can read them there, so if you host your own copy, use your
+  own, and rotate them if the quota runs out unexpectedly.
 - **Room size:** `MAX_USERS` in `assets/js/peer.js`.
 
 ## Libraries

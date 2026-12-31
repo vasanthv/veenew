@@ -33,9 +33,9 @@
 
     <section>
 
-      <p>Veenew runs entirely in your browser and has no backend of its own. We do not record, store, or monitor your calls. Video, audio and chat go directly between the people in the room, end-to-end encrypted.</p>
+      <p>Veenew runs entirely in your browser and has no backend of its own. We do not record, store, or monitor your calls. Video, audio and chat are end-to-end encrypted, and go directly between the people in the room whenever their networks allow it.</p>
 
-      <p>To find each other, browsers exchange encrypted connection details through public <a href="https://nostr.com" target="_blank" rel="noopener">Nostr</a> relays, and use public STUN servers from Google and Cloudflare to discover their own address. These are run by third parties, who can see your IP address but not your room name or anything said in the call. The other people in a room can also see your IP address, because you connect to them directly.</p>
+      <p>To find each other, browsers exchange encrypted connection details through public <a href="https://nostr.com" target="_blank" rel="noopener">Nostr</a> relays, and use STUN servers from Google, Cloudflare, Metered, Twilio, Nextcloud and sipgate to discover their own address. If a direct connection is blocked, the encrypted call is passed through a TURN server run by <a href="https://www.metered.ca" target="_blank" rel="noopener">Metered</a>, which cannot see or hear it. These are run by third parties, who can see your IP address but not your room name or anything said in the call. The other people in a room can also see your IP address, because your browsers try to connect directly.</p>
 
       <p>Your display name is remembered in your browser's local storage so you don't have to type it again.</p>
 
@@ -57,10 +57,9 @@
         &middot;
         <a href="/privacy/">Privacy</a>
         &middot;
-        <a href="https://github.com/vasanthv/veenew" target="_blank">GitHub</a>
-        &middot;
-        <a href="https://letterbird.co/veenew" target="_blank">Contact</a>
+        <a href="https://github.com/vasanthv/veenew" target="_blank">Open source</a>
       </nav>
+      <p>Made by <a href="https://vasanthv.net" target="_blank">Vasanth</a></p>
     </footer>
   </div>
 </body>
