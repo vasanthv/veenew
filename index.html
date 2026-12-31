@@ -24,61 +24,56 @@
 </head>
 
 <body>
-  <div class="wrap">
-    <header class="flex">
-      <div class="flex-1"></div>
-      <a href="/" id="logo"><img src="/favicon.svg" alt="veenew logo" /></a>
+  <div class="wrap page">
+    <header>
+      <a href="/" class="brand"><img src="/favicon.svg" alt="" />Veenew</a>
     </header>
-    <h1>Veenew - a free video chat app for the web.</h1>
-    <section>
-      <p>
-        Veenew is a peer-to-peer video conferencing app you can use right in your browser - no sign-ups,
-        no downloads, 100% free.
-      </p>
-      <p>
-        Just share your room URL and connect instantly.
-      </p>
-    </section>
 
-    <section>
-      <form id="roombox" class="flex">
-        <span class="domain">veenew.com/</span>
-        <input type="text" placeholder="room-id" aria-label="Room id" autocapitalize="off" autocomplete="off" class="flex-1" />
-        <button>Join</button>
-      </form>
-      <div class="small light">No room id in mind? Leave it empty and click Join to get a random one.</div>
-      <br />
-    </section>
+    <main>
+      <section class="hero">
+        <h1>A place to hang out with friends.</h1>
+        <p>
+          Veenew is a peer-to-peer video conferencing app you can use right in your browser - no sign-ups,
+          no downloads, no time limits, 100% free. Just share your room URL and connect instantly.
+        </p>
 
-    <section>
-      <details>
-        <summary><h2>Frequently Asked Questions</h2></summary>
+        <form id="roombox">
+          <label for="room-id">veenew.com/</label>
+          <input type="text" id="room-id" placeholder="room-id" aria-label="Room id" autocapitalize="off" autocomplete="off" />
+          <button>Join</button>
+        </form>
+        <div class="hint">No room id in mind? Leave it empty and click Join to get a random one.</div>
+      </section>
 
-        <h3>What is a room?</h3>
-        <p>A room is a chat space you access by visiting a unique link like <em>veenew.com/room</em>. Just click the link and you join the video call right away.</p>
+      <section class="faq">
+        <h2>Frequently Asked Questions</h2>
 
-        <h3>Who can join my room?</h3>
-        <p>Anyone who knows the room's name. Rooms are not listed anywhere, so only people you share the link with can find yours. However, if you use an easy-to-guess name, someone might stumble into it. Leave the room id empty when you click Join to get a name that is hard to guess.</p>
+        <details>
+          <summary><h3>What is a room?</h3></summary>
+          <p>A room is a chat space you access by visiting a unique link like <em>veenew.com/room</em>. Just click the link and you join the video call right away.</p>
+        </details>
 
-        <h3>Is there a maximum number of people who can join a room?</h3>
-        <p>Yes. Up to 6 people can be in a room at the same time.</p>
+        <details>
+          <summary><h3>Who can join my room?</h3></summary>
+          <p>Anyone who knows the room's name. Rooms are not listed anywhere, so only people you share the link with can find yours. However, if you use an easy-to-guess name, someone might stumble into it. Leave the room id empty when you click Join to get a name that is hard to guess.</p>
+        </details>
 
-        <h3>How does the video call work?</h3>
-        <p>Everyone in the room connects directly to each other, so there is no media server in the middle of your call. Public relays are only used to introduce browsers to each other, and what they pass along is encrypted. If a network blocks direct connections, your encrypted call is passed through a relay server that cannot see or hear it.</p>
-      </details>
+        <details>
+          <summary><h3>Is there a maximum number of people who can join a room?</h3></summary>
+          <p>Yes. Up to 6 people can be in a room at the same time.</p>
+        </details>
 
-      <div class="spacer"></div>
-    </section>
+        <details>
+          <summary><h3>How does the video call work?</h3></summary>
+          <p>Everyone in the room connects directly to each other, so there is no media server in the middle of your call. Public relays are only used to introduce browsers to each other, and what they pass along is encrypted. If a network blocks direct connections, your encrypted call is passed through a relay server that cannot see or hear it.</p>
+        </details>
+      </section>
+    </main>
 
-    <hr />
-
-    <br />
     <footer>
       <nav>
-        <a href="/terms/">Terms</a>
-        &middot;
-        <a href="/privacy/">Privacy</a>
-        &middot;
+        <a href="/terms.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
         <a href="https://github.com/vasanthv/veenew" target="_blank">Open source</a>
       </nav>
       <p>Made by <a href="https://vasanthv.net" target="_blank">Vasanth</a></p>

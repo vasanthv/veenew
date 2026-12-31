@@ -37,43 +37,44 @@
         {{toast.message}}
       </section>
 
-      <div class="wrap" v-if="!isValidRoom">
-        <a href="/" class="small light">&larr; Back to home</a>
-        <h1>Invalid room</h1>
-        <p>
-          Room names can include letters, numbers, and the trusty hyphen (-). No emojis, no spaces, no punctuation
-          parties — and keep it under 64 characters, because even room names need boundaries.
-        </p>
+      <div class="wrap page" v-if="!isValidRoom">
+        <div class="prose">
+          <h1>Invalid room</h1>
+          <p>
+            Room names can include letters, numbers, and the trusty hyphen (-). No emojis, no spaces, no punctuation
+            parties — and keep it under 64 characters, because even room names need boundaries.
+          </p>
+          <p><a href="/">&larr; Back to home</a></p>
+        </div>
       </div>
 
       <section id="pre-call" v-else-if="!callInitiated">
         <div class="preview">
-          <video id="preCallVideo" autoplay muted playsinline></video>
+          <video id="preCallVideo" v-show="videoEnabled" autoplay muted playsinline></video>
+          <div class="camera-off" v-if="!videoEnabled">Camera is off</div>
           <div class="toggles">
-            <button v-bind:class="audioEnabled ? '' : 'off'" @click="togglePreCallAudio">
+            <button v-bind:class="audioEnabled ? '' : 'off'" v-bind:aria-label="audioEnabled ? 'Mute mic' : 'Unmute mic'" @click="togglePreCallAudio">
               <i v-bind:class="'icon-mic'+(audioEnabled ? '' : '-off')"></i>
             </button>
-            <button v-bind:class="videoEnabled ? '' : 'off'" @click="togglePreCallVideo">
+            <button v-bind:class="videoEnabled ? '' : 'off'" v-bind:aria-label="videoEnabled ? 'Turn off camera' : 'Turn on camera'" @click="togglePreCallVideo">
               <i v-bind:class="'icon-video'+(videoEnabled ? '' : '-off')"></i>
             </button>
           </div>
         </div>
 
         <div class="field">
-          <input type="text" id="myName" v-model="name" v-on:keyup="updateName" v-on:keyup.enter="initiateCall" placeholder="Your name" maxlength="50" />
+          <input type="text" id="myName" v-model="name" v-on:keyup="updateName" v-on:keyup.enter="initiateCall" placeholder="Your name" aria-label="Your name" maxlength="50" />
         </div>
 
-        <div class="field">
-          <select v-model="selectedVideoDeviceId" v-on:change="getPreCallMedia" v-bind:disabled="!videoDevices.length">
+        <div class="devices">
+          <select v-model="selectedVideoDeviceId" aria-label="Camera" v-on:change="getPreCallMedia" v-bind:disabled="!videoDevices.length">
             <option v-if="!videoDevices.length" v-bind:value="null">No camera found</option>
             <option v-for="videoDevice in videoDevices" v-bind:key="videoDevice.deviceId" :value="videoDevice.deviceId">
               {{videoDevice.label || "Camera"}}
             </option>
           </select>
-        </div>
 
-        <div class="field">
-          <select v-model="selectedAudioDeviceId" v-on:change="getPreCallMedia" v-bind:disabled="!audioDevices.length">
+          <select v-model="selectedAudioDeviceId" aria-label="Microphone" v-on:change="getPreCallMedia" v-bind:disabled="!audioDevices.length">
             <option v-if="!audioDevices.length" v-bind:value="null">No microphone found</option>
             <option v-for="audioDevice in audioDevices" v-bind:key="audioDevice.deviceId" :value="audioDevice.deviceId">
               {{audioDevice.label || "Microphone"}}
@@ -83,7 +84,7 @@
 
         <button class="join" v-on:click="initiateCall">Join /{{roomId}}</button>
 
-        <div class="terms">By proceeding you accept our <a href="/terms/" target="_blank">terms</a></div>
+        <div class="terms">By proceeding you accept our <a href="/terms.html" target="_blank">terms</a></div>
       </section>
 
       <section v-else>
@@ -134,13 +135,13 @@
           </div>
         </section>
 
-        <button id="more-button" class="control" @click="toggleExtraControls">
+        <button id="more-button" class="control" aria-label="More options" @click="toggleExtraControls">
           <i class="icon-more-vertical"></i>
         </button>
-        <button id="chat-button" class="control" v-if="chatEnabled" @click="toggleChat">
+        <button id="chat-button" class="control" aria-label="Chat" v-if="chatEnabled" @click="toggleChat">
           <i class="icon-chat"></i>
         </button>
-        <button id="screenshare-button" class="control off" v-if="isScreenSharing" @click="toggleScreenShare">
+        <button id="screenshare-button" class="control off" aria-label="Stop screenshare" v-if="isScreenSharing" @click="toggleScreenShare">
           <i class="icon-screen"></i>
         </button>
       </section>
