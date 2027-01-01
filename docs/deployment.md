@@ -5,17 +5,15 @@ install: the files in this repo are the site.
 
 ## Locally
 
-Serve the files with [http-server](https://www.npmjs.com/package/http-server)
-(`npm install -g http-server`), then open <http://localhost:8000>:
+With Node.js installed, run this, then open <http://localhost:8000>:
 
 ```bash
-http-server -p 8000 -c-1 -P "http://localhost:8000/room.html?"
+./hello.sh --run-dev
 ```
 
-- `-P` serves `room.html` for paths that match no file, which is what makes room
-  URLs work. Keep the `?` at the end, and if you change the port, change it in
-  both places.
-- `-c-1` turns off caching, so edits show up on refresh.
+It serves the files with [http-server](https://www.npmjs.com/package/http-server),
+with caching off so edits show up on refresh. To use another port, set `PORT`, e.g.
+`PORT=3000 ./hello.sh --run-dev`.
 
 To test a call, open the same room, e.g. <http://localhost:8000/my-room>, in two
 tabs. Browsers only allow the camera on `localhost` or over HTTPS, so a LAN
@@ -51,5 +49,5 @@ manager. To update them all to their latest versions, run this (it needs Node.js
 and npm), then test a call in two tabs before committing:
 
 ```bash
-./update-vendor.sh
+./hello.sh --install-deps
 ```

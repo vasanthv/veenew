@@ -18,11 +18,10 @@ It is a static site with no backend. [Trystero](https://github.com/dmotz/tryster
 
 ### Running it
 
-There is no build step. Serve the files with [http-server](https://www.npmjs.com/package/http-server):
+There is no build step. With Node.js installed, run:
 
 ```bash
-npm install -g http-server
-http-server -p 8000 -c-1 -P "http://localhost:8000/room.html?"
+./hello.sh --run-dev
 ```
 
 Then open <http://localhost:8000>. See [docs/deployment.md](docs/deployment.md) for how to deploy it.
