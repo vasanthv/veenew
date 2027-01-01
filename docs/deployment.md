@@ -47,13 +47,9 @@ matches no file, so it is served the room page.
 ## Libraries
 
 The libraries are committed in `assets/vendor`, so the site needs no package
-manager. To update one, replace its file:
+manager. To update them all to their latest versions, run this (it needs Node.js
+and npm), then test a call in two tabs before committing:
 
-- **`vue.js`:** `dist/vue.esm-browser.prod.js` from the `vue` package.
-- **`unique-names-generator.js`:** `dist/index.modern.js` from its package.
-- **`trystero.js`:** ships as many files, so bundle it into one:
-
-  ```bash
-  npm install --prefix /tmp/trystero trystero esbuild
-  cd /tmp/trystero && echo 'export { joinRoom } from "trystero"' | npx esbuild --bundle --minify --format=esm --outfile=trystero.js
-  ```
+```bash
+./update-vendor.sh
+```
