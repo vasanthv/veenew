@@ -1,6 +1,6 @@
 # Running and deploying
 
-Veenew is plain HTML, CSS and JavaScript. There is no build step and nothing to
+Hello is plain HTML, CSS and JavaScript. There is no build step and nothing to
 install: the files in this repo are the site.
 
 ## Locally
@@ -32,7 +32,7 @@ matches no file, so it is served the room page.
 ## How peers connect
 
 - **Signalling:** [Trystero](https://github.com/dmotz/trystero) over public Nostr
-  relays. `APP_ID` in `assets/js/peer.js` is `veenew-` plus the hostname, which
+  relays. `APP_ID` in `assets/js/peer.js` is `hello-` plus the hostname, which
   keeps rooms apart from other apps and other copies of this one. People can only
   meet if they use the same address, so redirect `www` to the main domain (or the
   other way round).

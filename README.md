@@ -1,8 +1,8 @@
-# Veenew
+# Hello
 
 ## A free, p2p, group video call app for the web. No signups. No downloads. Works in all major browsers.
 
-Veenew is built on WebRTC, enabling video, audio, and text communication. Calls use a mesh topology, where each participant connects directly to every other participant. There is no central server handling the media streams, which keeps things private and low-latency. Rooms are limited to 6 people, since every extra participant adds another upload and download stream for everyone else. Chat travels over the same direct connections.
+Hello is built on WebRTC, enabling video, audio, and text communication. Calls use a mesh topology, where each participant connects directly to every other participant. There is no central server handling the media streams, which keeps things private and low-latency. Rooms are limited to 6 people, since every extra participant adds another upload and download stream for everyone else. Chat travels over the same direct connections.
 
 It is a static site with no backend. [Trystero](https://github.com/dmotz/trystero) introduces browsers to each other over public Nostr relays, with the connection details encrypted. When a network blocks direct connections, the encrypted call is relayed through a [Metered](https://www.metered.ca) TURN server.
 

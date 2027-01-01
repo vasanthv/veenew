@@ -14,7 +14,7 @@ const roomId = window.location.pathname.replace(/^\/|\/$/g, "");
 // Old links to /random still get a fresh room.
 if (roomId === "random") window.location.replace(`/${randomRoomName()}`);
 
-document.title = `Veenew / ${isValidRoomName(roomId) ? roomId : "Invalid room"}`;
+document.title = `Hello / ${isValidRoomName(roomId) ? roomId : "Invalid room"}`;
 
 // Kept out of Vue's data: these are not for rendering, and must not be wrapped in proxies.
 let call = null;

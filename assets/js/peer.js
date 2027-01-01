@@ -3,7 +3,7 @@ import { joinRoom } from "../vendor/trystero.js";
 // Namespaces our rooms on the public relays. Everyone in a call must share it, so it
 // follows the address the app runs on: a room on localhost, a preview site or someone
 // else's copy is never the same room as one on the live site.
-const APP_ID = `veenew-${window.location.hostname}`;
+const APP_ID = `hello-${window.location.hostname}`;
 
 // A mesh has everyone connect to everyone else, so each extra peer costs every
 // other peer another upload and download stream. Rooms are capped to keep that workable.
